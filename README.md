@@ -118,11 +118,9 @@ Make sure the following software is installed:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/CareerPilot-MERN.git
+git clone https://github.com/pathanekhara/CareerPilot-MERN.git
 cd CareerPilot-MERN
 ```
-
-Replace `YOUR_USERNAME` with your GitHub username.
 
 ### Step 2: Backend Setup
 
