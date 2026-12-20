@@ -38,7 +38,6 @@ The application uses rule-based and keyword-based logic for resume skill extract
 | Authentication | JWT, bcrypt |
 | File Upload | Multer |
 | Logging | Morgan |
-| Testing | Vitest, Supertest |
 | Development Tools | VS Code, Git, GitHub, Code0 |
 
 ## 4. Application Architecture
