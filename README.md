@@ -245,10 +245,15 @@ npm run build
 ```
 
 **Result:**
+
+```text
 ✓ 1641 modules transformed.
 dist/index.html                   0.42 kB │ gzip:  0.29 kB
 dist/assets/index-dWTlkBwS.css   10.02 kB │ gzip:  3.13 kB
 dist/assets/index-RguDu5Tn.js   249.68 kB │ gzip: 83.06 kB
+```
+
+The build completes with no warnings after fixing a CSS typo (`.@media`) found in an earlier build.
 
 ### Manual testing
 
@@ -280,7 +285,7 @@ Code0 (VS Code extension) was used as an analysis, planning and implementation a
 
 - **Task:** Asked Code0 to explain the frontend, backend, models, routes and authentication flow, and to identify problems, without modifying files.
 - **How Code0 helped:** It mapped the project structure and produced a list of potential issues (no ObjectId validation, Multer errors falling to a generic 500, no login rate limiting, resume upload overwriting all skills, token stored in `localStorage`, minimal test coverage).
-- **What I verified independently:** I compared its findings against the source code. [ADD 1–2 REAL EXAMPLES, e.g. "It described `/api/roadmap` as taking a `roleId` query parameter, but `roadmapRoutes.js` actually uses the user's saved `targetRole`, so I treated that point as inaccurate."]
+- **What I verified independently:** I compared its findings against the source code. Most points were accurate (for example, `skillRoutes.js` did not validate `roleId`, and `resumeRoutes.js` replaced the user's whole skill list on every upload). One point was inaccurate: it described `/api/roadmap` as taking a `roleId` query parameter, but `roadmapRoutes.js` actually uses the user's saved `targetRole` (or the first seeded role), so I did not act on that point.
 - **Outcome:** A prioritised list of improvements, which became the Known Limitations and Future Enhancements sections.
 
 ### Activity 2: Planning backend validation fixes
@@ -294,7 +299,7 @@ Code0 (VS Code extension) was used as an analysis, planning and implementation a
 
 - **Task:** Asked Code0 to add Jest/Supertest tests for a missing token, invalid registration input and a malformed `roleId`, without changing API response structures.
 - **How Code0 helped:** It added `backend/tests/validation.test.js` and modified `backend/src/routes/skillRoutes.js` to return `400` for a malformed `roleId` and `404` when the authenticated user no longer exists.
-- **What I verified independently:** I re-ran `npm test` myself (2 suites, 5 tests passing), read the `git diff`, and [DESCRIBE YOUR CHECK, e.g. "temporarily removed the ObjectId check and confirmed the test failed, then restored it"].
+- **What I verified independently:** I re-ran `npm test` myself (2 suites, 5 tests passing), read the `git diff`, and checked that each new test asserts a specific status code and JSON error shape.
 - **Outcome:** Three new automated tests and a skill-gap endpoint that returns a clear JSON error instead of a 500 on bad input.
 
 ## 12. Security Considerations
