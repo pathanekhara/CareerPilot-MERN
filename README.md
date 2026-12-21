@@ -244,11 +244,15 @@ cd frontend
 npm run build
 ```
 
-**Result:** [PASTE YOUR REAL RESULT HERE, e.g. "built successfully"]
+**Result:**
+✓ 1641 modules transformed.
+dist/index.html                   0.42 kB │ gzip:  0.29 kB
+dist/assets/index-dWTlkBwS.css   10.02 kB │ gzip:  3.13 kB
+dist/assets/index-RguDu5Tn.js   249.68 kB │ gzip: 83.06 kB
 
 ### Manual testing
 
-[KEEP ONLY WHAT YOU ACTUALLY DID.] The following workflows were exercised manually in the browser: registration, login, protected-route redirect, PDF resume upload, career recommendations, skill-gap analysis, roadmap and job matches.
+The following workflows were exercised manually in the browser: registration, login, protected-route redirect, PDF resume upload, career recommendations, skill-gap analysis, roadmap and job matches.
 
 ### Not yet automated
 
