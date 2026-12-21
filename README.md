@@ -1,56 +1,55 @@
 # CareerPilot – MERN Career Guidance Platform
 
-An interactive career guidance platform built using the MERN stack to help students and fresh graduates explore career opportunities, analyse their skills, identify skill gaps and create learning roadmaps.
+An interactive career guidance platform built with the MERN stack to help students and fresh graduates explore career options, analyse their skills, identify skill gaps and follow a learning roadmap.
 
-CareerPilot provides resume-based skill extraction, career recommendations, personalised learning guidance and sample job matching through a user-friendly web application.
+CareerPilot provides resume-based skill extraction, career recommendations, skill-gap analysis, a personalised learning roadmap and sample job matching.
 
 ---
 
 ## 1. Project Overview
 
-Choosing the right career and understanding the skills required for a particular job role can be challenging for students and fresh graduates.
+Choosing a career and knowing which skills a role requires can be difficult for students and fresh graduates. CareerPilot lets users upload a PDF resume, explore career roles, see which skills they are missing for a chosen role, and follow a week-by-week learning roadmap.
 
-CareerPilot aims to simplify this process by providing a platform where users can upload their resumes, explore different career roles, analyse missing skills and follow a structured learning roadmap.
-
-The application uses rule-based and keyword-based logic for resume skill extraction and career recommendations.
+Resume skill extraction, career recommendations, skill-gap analysis and roadmaps use **transparent rule-based / keyword-based logic**. They are not a trained machine-learning model.
 
 ## 2. Key Features
 
-- **User Authentication:** User registration and login using JWT authentication.
-- **Secure Password Storage:** Password hashing using bcrypt.
-- **Resume Upload:** Upload PDF resumes for skill extraction and analysis.
-- **Career Exploration:** Browse available career roles and their required skills.
-- **Career Recommendations:** Get career role recommendations based on available skills.
-- **Skill Gap Analysis:** Identify missing skills for a selected career role.
-- **Learning Roadmap:** Generate a learning roadmap based on the selected career role and skill gaps.
-- **Job Matching:** View sample job matches based on career-related information.
-- **Protected Dashboard:** Access personalised dashboard features after authentication.
-- **Input Validation:** Backend validation and error handling for API requests.
+- **User Authentication:** Registration and login using JWT.
+- **Secure Password Storage:** Passwords hashed with bcrypt (12 salt rounds).
+- **Resume Upload:** PDF-only upload (max 5 MB) with text and skill extraction.
+- **Career Exploration:** Browse seeded career roles and their required skills.
+- **Career Recommendations:** Top role matches based on the user's skills.
+- **Skill Gap Analysis:** Select a target role and see matched skills, missing skills and a readiness percentage.
+- **Learning Roadmap:** Missing skills turned into a weekly plan.
+- **Job Matching:** Sample (demo) job listings ranked against the user's skills.
+- **Protected Dashboard:** Private pages available only after login.
+- **Validation and Error Handling:** `express-validator` on auth inputs, JSON error responses, ObjectId and missing-user checks on the skill-gap endpoint.
 
 ## 3. Technologies Used
 
 | Category | Technologies |
 |---|---|
-| Frontend | React.js, Vite |
-| Styling | CSS |
+| Frontend | React 18, Vite, React Router, Axios, lucide-react |
+| Styling | Plain CSS |
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
-| Authentication | JWT, bcrypt |
-| File Upload | Multer |
-| Logging | Morgan |
-| Testing | Vitest, Supertest |
-| Development Tools | VS Code, Git, GitHub, Code0 |
+| Authentication | JWT, bcryptjs |
+| File Upload / Parsing | Multer, pdf-parse |
+| Security / Logging | Helmet, CORS, Morgan |
+| Validation | express-validator |
+| Testing | Jest, Supertest |
+| Development Tools | VS Code, GitHub, Code0 |
 
 ## 4. Application Architecture
 
-CareerPilot follows a client-server architecture.
+CareerPilot follows a client–server architecture.
 
-- **Frontend:** React and Vite provide the user interface.
-- **Backend:** Node.js and Express handle API requests and business logic.
-- **Authentication:** JWT verifies users accessing protected endpoints.
-- **Database:** MongoDB stores user profiles, resume information and career roles.
-- **Resume Processing:** Uploaded PDF resumes are processed to extract relevant skills.
-- **Career Guidance:** Rule-based logic supports career recommendations, skill-gap analysis and learning roadmaps.
+- **Frontend:** React and Vite provide the UI. A single Axios client attaches the JWT from `localStorage` to every request.
+- **Backend:** Express exposes a REST API. Routes handle feature logic; authentication has a dedicated controller; a central error handler returns JSON errors.
+- **Authentication:** On login the server issues a JWT (7-day expiry). Middleware verifies the token on protected routes and sets `req.userId`.
+- **Database:** MongoDB stores users, resumes and career roles.
+- **Resume Processing:** Uploaded PDFs are saved with Multer, parsed with `pdf-parse`, and matched against a keyword list.
+- **Career Guidance:** Rule-based comparison of user skills with each role's required skills.
 
 ### Architecture Diagram
 
@@ -58,62 +57,69 @@ CareerPilot follows a client-server architecture.
 flowchart TD
     A[User] --> B[React + Vite Frontend]
     B --> C[Express REST API]
-    C --> D[JWT Authentication]
-    C --> E[Backend Routes and Business Logic]
-    E --> F[(MongoDB Database)]
+    C --> D[JWT Authentication Middleware]
+    D --> E[Route Handlers and Business Logic]
+    E --> F[(MongoDB)]
     E --> G[Resume Upload and Skill Extraction]
-    E --> H[Career Recommendation Engine]
+    E --> H[Career Recommendation]
     H --> I[Skill Gap Analysis]
     I --> J[Learning Roadmap]
     E --> K[Sample Job Matching]
-    F --> E
-    E --> B
 ```
+
+### Data Models
+
+- **User:** name, unique email, hashed password (`select: false`), skills, education, targetRole.
+- **Resume:** user reference, original and stored file names, extracted text, extracted skills, file size.
+- **CareerRole:** unique title, description, category, required skills, learning resources.
 
 ## 5. Project Folder Structure
 
 ```text
-CareerPilot_MERN_Pro/
-│
+CareerPilot-MERN/
 ├── backend/
+│   ├── scripts/
+│   │   └── seed.js
 │   ├── src/
+│   │   ├── controllers/
+│   │   │   └── authController.js
 │   │   ├── middleware/
+│   │   │   └── auth.js
 │   │   ├── models/
+│   │   │   ├── CareerRole.js
+│   │   │   ├── Resume.js
+│   │   │   └── User.js
 │   │   ├── routes/
+│   │   ├── utils/
+│   │   │   └── skills.js
 │   │   └── app.js
-│   ├── uploads/
 │   ├── tests/
+│   │   ├── health.test.js
+│   │   └── validation.test.js
 │   ├── server.js
 │   ├── package.json
 │   └── .env.example
-│
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── api.js
+│   │   ├── main.jsx
 │   │   └── styles.css
 │   ├── package.json
 │   └── index.html
-│
 ├── screenshots/
-│
-├── CODE0_ACTIVITY_LOG_TEMPLATE.md
 ├── README.md
 └── .gitignore
 ```
-
 
 ## 6. Installation and Setup
 
 ### Prerequisites
 
-Make sure the following software is installed:
-
 - Node.js 20 or above
 - npm
 - MongoDB Community Server or MongoDB Atlas
-- Visual Studio Code
-- Git
+- Visual Studio Code and Git
 
 ### Step 1: Clone the Repository
 
@@ -124,39 +130,32 @@ cd CareerPilot-MERN
 
 ### Step 2: Backend Setup
 
-Open a terminal:
-
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file by copying `.env.example`.
-
-Configure the required environment variables using your own values. For example:
+Copy `.env.example` to `.env` and set your own values:
 
 ```env
 PORT=8000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_long_random_secret
+MONGO_URI=mongodb://127.0.0.1:27017/careerpilot_mern
+JWT_SECRET=replace_with_a_long_random_secret
+CLIENT_URL=http://localhost:5173
 ```
 
-Use the actual variable names required by your backend `.env.example` file.
-
-Start the backend:
+Seed the career roles and start the API:
 
 ```bash
 npm run seed
 npm run dev
 ```
 
-The backend API runs at:
-
-`http://localhost:8000`
+The API runs at `http://localhost:8000`.
 
 ### Step 3: Frontend Setup
 
-Open a second terminal:
+In a second terminal:
 
 ```bash
 cd frontend
@@ -164,196 +163,152 @@ npm install
 npm run dev
 ```
 
-Open the local Vite URL shown in your terminal, usually:
-
-`http://localhost:5173`
-
-### Step 4: Database Setup
-
-You can use either:
-
-- Local MongoDB Community Server.
-- MongoDB Atlas cloud database.
-
-Make sure MongoDB is running and the connection string is correctly configured in the backend environment file.
+Open the Vite URL, usually `http://localhost:5173`. The frontend uses `http://localhost:8000/api` by default; override it with `VITE_API_URL` if needed (see `frontend/.env.example`).
 
 ## 7. Main API Endpoints
 
-| Method | API Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Retrieve current user |
-| GET | `/api/dashboard` | Retrieve dashboard overview |
-| POST | `/api/resumes` | Upload PDF resume |
-| GET | `/api/resumes/latest` | Retrieve latest resume analysis |
-| GET | `/api/careers` | Browse career roles |
-| POST | `/api/careers/recommend` | Get career recommendations |
-| POST | `/api/skills/gap` | Analyse skill gaps |
-| GET | `/api/roadmap` | Retrieve learning roadmap |
-| GET | `/api/jobs/matches` | Retrieve sample job matches |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/health` | No | Service health check |
+| POST | `/api/auth/register` | No | Register a new user |
+| POST | `/api/auth/login` | No | Log in and receive a JWT |
+| GET | `/api/auth/me` | Yes | Current user |
+| GET | `/api/dashboard` | Yes | Dashboard overview |
+| POST | `/api/resumes` | Yes | Upload a PDF resume |
+| GET | `/api/resumes/latest` | Yes | Latest resume analysis |
+| GET | `/api/careers` | Yes | Browse career roles |
+| POST | `/api/careers/recommend` | Yes | Role recommendations |
+| POST | `/api/skills/gap` | Yes | Skill-gap analysis for a role |
+| GET | `/api/roadmap` | Yes | Learning roadmap |
+| GET | `/api/jobs/matches` | Yes | Sample job matches |
 
-Protected endpoints require a valid JWT authentication token.
+### Authentication Flow
+
+1. Register: input is validated, the password is hashed with bcrypt and the user is saved. The frontend then redirects to the login page.
+2. Login: credentials are checked and a JWT is returned and stored in `localStorage`.
+3. Every request sends `Authorization: Bearer <token>`.
+4. The auth middleware verifies the token and rejects missing or invalid tokens with `401`.
+5. On app start the frontend calls `/api/auth/me` to restore the session.
 
 ## 8. Application Screenshots
 
-The following screenshots demonstrate the application's main interfaces.
-
 ### Registration
-
 ![Registration Page](screenshots/Registration.png)
 
-### Login Page
-
+### Login
 ![Login Page](screenshots/Login.png)
 
-
 ### Resume Analysis
-
 ![Resume Analysis](screenshots/Resume-lab.png)
 
 ### Career Recommendations
-
 ![Career Recommendations](screenshots/Career-explorer.png)
 
 ### Skill Gap Analysis
-
 ![Skill Gap Analysis](screenshots/Skill-gap-analysis.png)
 
 ### Learning Roadmap
-
 ![Learning Roadmap](screenshots/Learning-roadmap.png)
 
 ### Job Matches
-
-![Job Matches ](screenshots/Job-matches.png)
-
+![Job Matches](screenshots/Job-matches.png)
 
 ## 9. Testing
 
-The project includes backend testing support using Vitest and Supertest.
-
-### Backend Tests
+### Automated backend tests (Jest + Supertest)
 
 ```bash
 cd backend
 npm test
 ```
 
-### Frontend Production Build
+**Result (run locally):**
+
+```text
+Test Suites: 2 passed, 2 total
+Tests:       5 passed, 5 total
+```
+
+**What is covered:**
+
+- Health endpoint returns 200.
+- Unknown route returns a JSON 404.
+- `GET /api/dashboard` without a token returns 401.
+- Registration with a too-short password returns 400.
+- `POST /api/skills/gap` with a malformed `roleId` returns a 4xx JSON error instead of a 500.
+
+### Frontend production build
 
 ```bash
 cd frontend
 npm run build
 ```
 
-### Important Workflows to Verify
+**Result:** [PASTE YOUR REAL RESULT HERE, e.g. "built successfully"]
 
-1. Register a new user account.
-2. Login using valid credentials.
-3. Verify protected routes reject unauthenticated requests.
-4. Upload a valid PDF resume.
-5. Verify extracted resume skills.
-6. Explore available career roles.
-7. Generate career recommendations.
-8. Perform skill-gap analysis.
-9. Generate a learning roadmap.
-10. View available sample job matches.
+### Manual testing
 
-**Test Results:** Add the actual test output and frontend build result after executing the commands. Do not claim that tests passed unless verified.
+[KEEP ONLY WHAT YOU ACTUALLY DID.] The following workflows were exercised manually in the browser: registration, login, protected-route redirect, PDF resume upload, career recommendations, skill-gap analysis, roadmap and job matches.
+
+### Not yet automated
+
+Successful register/login, resume upload validation, recommendations, roadmap and frontend component tests. The frontend has no test files yet.
 
 ## 10. Known Limitations
 
-- Resume skill extraction uses keyword-based processing rather than a trained machine learning model.
-- Career recommendations use rule-based logic and predefined career skill requirements.
-- Job matches use sample/demo data and do not represent live job vacancies.
-- The application does not currently integrate with an external live job-search API.
-- Resume analysis accuracy depends on the text extracted from the uploaded PDF.
-- Further improvements can include advanced resume parsing, live job integration and more comprehensive automated testing.
+- Resume skill extraction is keyword/substring matching, not a trained model, so it can produce false positives and negatives.
+- Career recommendations use predefined role skill lists.
+- Job matches are sample/demo data, not live vacancies; no external job API is integrated.
+- Uploading a new resume replaces the user's stored skill list instead of merging it.
+- Skill-gap analysis requires choosing a role; the roadmap uses the user's saved target role, and there is no UI yet to set it, so it falls back to the first seeded role.
+- Invalid-ObjectId and missing-user handling has so far only been added to the skill-gap endpoint; other routes still need the same checks.
+- Multer file-size and file-type errors currently fall through to the generic error handler.
+- No rate limiting on login/registration, and the JWT is stored in `localStorage`.
+- Uploaded PDF files are not deleted after processing.
+- Most of the UI is in a single `App.jsx` file and should be split into pages and components.
+- Automated test coverage is limited (see Section 9).
 
 ## 11. Code0 Usage Experience
 
-Code0 was used during development to assist with code analysis, implementation review, validation and documentation.
+Code0 (VS Code extension) was used as an analysis, planning and implementation assistant. All its output was reviewed before being kept. The first Code0 attempt to execute its own plan failed because the project folder was not open as the workspace; I fixed the setup and re-ran with a focused prompt (Activity 3).
 
-The following activities describe the intended development work. Final details and results should reflect the activities actually completed and independently verified.
+### Activity 1: Architecture and risk analysis (read-only)
 
-### Activity 1: Project Architecture Analysis
+- **Task:** Asked Code0 to explain the frontend, backend, models, routes and authentication flow, and to identify problems, without modifying files.
+- **How Code0 helped:** It mapped the project structure and produced a list of potential issues (no ObjectId validation, Multer errors falling to a generic 500, no login rate limiting, resume upload overwriting all skills, token stored in `localStorage`, minimal test coverage).
+- **What I verified independently:** I compared its findings against the source code. [ADD 1–2 REAL EXAMPLES, e.g. "It described `/api/roadmap` as taking a `roleId` query parameter, but `roadmapRoutes.js` actually uses the user's saved `targetRole`, so I treated that point as inaccurate."]
+- **Outcome:** A prioritised list of improvements, which became the Known Limitations and Future Enhancements sections.
 
-**Task:** Analyse the CareerPilot MERN project architecture.
+### Activity 2: Planning backend validation fixes
 
-**How Code0 Helped:**
-- Identified frontend and backend architecture.
-- Analysed MongoDB models and API routes.
-- Reviewed JWT authentication flow.
-- Identified potential validation, security and testing issues.
+- **Task:** Asked Code0 to plan fixes for invalid ObjectIds, resume upload validation, Multer error handling, consistent error responses and missing-user handling, without changing existing response structures.
+- **How Code0 helped:** It produced a three-task plan naming the files to change (`app.js`, `resumeRoutes.js`, `careerRoutes.js`, `skillRoutes.js`, `roadmapRoutes.js`, `dashboardRoutes.js`, `jobRoutes.js`) plus tests.
+- **What I verified independently:** I reviewed the plan against the code and approved it before any change.
+- **Outcome:** The plan was approved, but execution failed because the repository was not recognised as the open workspace. Only part of that plan has been implemented (see Activity 3); the rest is listed under Known Limitations.
 
-**Independent Verification:** Reviewed project source files, routes, models and API configuration.
+### Activity 3: Validation tests and skill-gap hardening
 
-**Outcome:** Improved understanding of the project architecture and identified areas requiring improvement.
-
-### Activity 2: Frontend and Backend Integration Testing
-
-**Task:** Review frontend API calls and backend integration.
-
-**How Code0 Helped:**
-- Checked frontend API requests against backend routes.
-- Reviewed authentication and protected routes.
-- Analysed dashboard and resume upload workflows.
-- Reviewed career recommendations, skill-gap analysis and roadmap integration.
-
-**Independent Verification:** Reviewed API integration code and manually tested the affected workflows.
-
-**Outcome:** Improved understanding and reliability of frontend-backend communication.
-
-### Activity 3: Frontend Validation and User Experience
-
-**Task:** Review frontend form validation and user experience.
-
-**How Code0 Helped:**
-- Reviewed registration and login validation.
-- Checked resume upload validation.
-- Reviewed loading indicators and error messages.
-- Checked empty states and form feedback.
-- Reviewed duplicate form submission prevention.
-
-**Independent Verification:** Reviewed modified React components and manually tested affected forms.
-
-**Outcome:** Improved frontend usability and user feedback.
-
-
-### Activity 4: Project Documentation and Setup Verification
-
-**Task:** Review and improve project documentation.
-
-**How Code0 Helped:**
-- Reviewed project structure and technologies.
-- Improved README documentation.
-- Checked setup and execution instructions.
-- Reviewed environment configuration instructions.
-- Documented project features and limitations.
-
-**Independent Verification:** Compared README instructions with actual project files and configuration.
-
-**Outcome:** Improved project documentation and prepared the repository for assessment submission.
+- **Task:** Asked Code0 to add Jest/Supertest tests for a missing token, invalid registration input and a malformed `roleId`, without changing API response structures.
+- **How Code0 helped:** It added `backend/tests/validation.test.js` and modified `backend/src/routes/skillRoutes.js` to return `400` for a malformed `roleId` and `404` when the authenticated user no longer exists.
+- **What I verified independently:** I re-ran `npm test` myself (2 suites, 5 tests passing), read the `git diff`, and [DESCRIBE YOUR CHECK, e.g. "temporarily removed the ObjectId check and confirmed the test failed, then restored it"].
+- **Outcome:** Three new automated tests and a skill-gap endpoint that returns a clear JSON error instead of a 500 on bad input.
 
 ## 12. Security Considerations
 
-- Passwords are hashed using bcrypt.
-- JWT authentication protects private API endpoints.
-- Environment variables are used for sensitive configuration.
-- Uploaded resumes are excluded from Git tracking.
-- Do not commit `.env` files, database credentials, JWT secrets, real resumes or personal information.
-- Use a strong JWT secret and configure production settings securely.
+- Passwords are hashed with bcrypt.
+- JWT authentication protects private endpoints; `password` is excluded from queries by default.
+- Helmet sets security headers and CORS is limited to the configured client origin.
+- PDF-only uploads with a 5 MB limit.
+- Secrets live in environment variables; `.env`, `uploads/` and `node_modules/` are git-ignored.
+- Never commit `.env` files, credentials, real resumes or personal data. Use a strong `JWT_SECRET`.
 
 ## 13. Future Enhancements
 
-- AI-powered resume analysis.
-- Advanced career recommendation algorithms.
-- Integration with live job-search APIs.
-- Course and learning-resource recommendations.
-- Resume scoring and improvement suggestions.
-- More comprehensive automated testing.
-- Deployment with production-ready security and monitoring.
-
+- Apply ObjectId and missing-user validation to every route, and handle Multer errors as 400/413.
+- More automated tests (auth success paths, upload, roadmap) and frontend tests.
+- Split `App.jsx` into pages and components; add a target-role selector and editable skills.
+- Merge skills across resumes instead of replacing them; delete processed uploads.
+- Rate limiting on auth endpoints.
+- Live job-search API integration and richer resume analysis.
 
 Thank you for reviewing CareerPilot!
